@@ -81,10 +81,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#1B5E57;flex:none;margi
  .ih{display:none}.ir{grid-template-columns:36px minmax(0,1fr)}.ir>textarea,.ir>.iw,.ir>.dt,.ir>select,.ir>.iss{grid-column:2/-1}.ir.mini{grid-template-columns:36px minmax(0,1fr) auto;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#bRef{font-size:24px;line-height:1;touch-action:manipulation}#bRef span{display:inline-block}#bRef:active{background:rgba(255,255,255,.36)}#bRef.spin{opacity:1}#bRef.spin span{animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<header><div class="in"><div class="ti"><h1 id="ttl">ابلاغ تصمیمات موسسه</h1><span id="who"></span></div><nav id="nav" aria-label="بخش‌های اصلی"></nav><button class="ib" id="bRef" aria-label="تازه‌سازی" title="تازه‌سازی">⟳</button><button class="ib" id="bMore" aria-label="بیشتر" hidden>⋯</button></div></header>
+<header><div class="in"><div class="ti"><h1 id="ttl">ابلاغ تصمیمات موسسه</h1><span id="who"></span></div><nav id="nav" aria-label="بخش‌های اصلی"></nav><button class="ib" id="bRef" aria-label="تازه‌سازی" title="تازه‌سازی"><span>⟳</span></button><button class="ib" id="bMore" aria-label="بیشتر" hidden>⋯</button></div></header>
 <main class="wrap" id="app"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
 <div id="floatBox"></div><div id="modalBox"></div><div id="calBox"></div><div id="toastBox" role="status" aria-live="polite"></div>
 <script>
@@ -116,9 +118,9 @@ function fe(s){return fa(esc(s))}
 function rid(){var s='',c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';for(var i=0;i<18;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 /* acts: [[متن، تابع]، …] */
-function toast(m,err,acts){var d=document.createElement('div');d.className='toast'+(err?' err':'');var sp=document.createElement('span');sp.textContent=m;d.appendChild(sp);
+function toast(m,err,acts,ms){var d=document.createElement('div');d.className='toast'+(err?' err':'');var sp=document.createElement('span');sp.textContent=m;d.appendChild(sp);
   (acts||[]).forEach(function(a){var b=document.createElement('button');b.textContent=a[0];b.onclick=function(){d.remove();a[1]()};d.appendChild(b)});
-  $('toastBox').innerHTML='';$('toastBox').appendChild(d);setTimeout(function(){d.remove()},err?6000:(acts&&acts.length?8000:2600))}
+  $('toastBox').innerHTML='';$('toastBox').appendChild(d);setTimeout(function(){d.remove()},ms?ms:err?6000:(acts&&acts.length?8000:2600))}
 function run(fn,args){return new Promise(function(res,rej){
   if(!window.google||!google.script||!google.script.run){rej(new Error('NO_GAS'));return}
   var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);r[fn].apply(r,args)})}
@@ -164,12 +166,13 @@ function load(quiet){
     if(!r||!r.ok){
       if(r&&r.error==='AUTH'){var k=ls('dp_key');if(k&&k!==S.key){S.key=k;BOOT.k='';return load()}ls('dp_key',null);S.key='';return loginScreen('کد دسترسی معتبر نیست. لینک شخصی خود را دوباره از ایمیل باز کنید.')}
       return errScreen(r&&r.message)}
+    var same=quiet&&S.me&&JSON.stringify(S.items)===JSON.stringify(r.items);
     ls('dp_key',S.key);if(window.dpUrl)dpUrl(S.key);S.me=r.me;S.items=r.items;S.people=r.people;S.today=r.today;S.stale=r.staleDays||14;S.drafts=r.drafts||[];S.set=r.set||{};S.hist={};S.loaded=Date.now();
     Object.keys(S.draft).forEach(function(k){if(!busyDraft(S.draft[k]))delete S.draft[k]});
     if(r.title)$('ttl').textContent=r.title;$('who').textContent=r.me.name;document.body.className=r.me.senior?'sn':'mg';
     if(!r.me.senior)S.tab=r.me.name;if(!S.seg)S.seg=r.me.senior?(S.items.some(needMe)?'act':'open'):'open';
     if(BOOT.i){var c=BOOT.i;BOOT.i='';if(find(c)){S.only=c;S.open[c]=true;S.v='work'}else toast('این مورد دیگر در فهرست شما نیست',true)}
-    render();picked(S.open).forEach(seenNow);if(quiet)toast('به‌روز شد ✓');if(!ls('dp_help6')&&!S.only){ls('dp_help6','1');help()}
+    render();picked(S.open).forEach(seenNow);if(quiet)toast(same?'به‌روز است ✓ چیز تازه‌ای نیامده':'به‌روز شد ✓ اطلاعات تازه آمد');if(!ls('dp_help6')&&!S.only){ls('dp_help6','1');help()}
   },function(e){if(S.key!==k0)return;if(quiet&&S.me)return toast('ارتباط برقرار نشد؛ کمی بعد دوباره بزنید',true);errScreen(e&&e.message)})}
 function errScreen(m){$('floatBox').innerHTML='';$('app').innerHTML='<div class="center"><h3>خطا در دریافت اطلاعات</h3><p class="mut">'+esc(m||'اتصال برقرار نشد')+'</p><button class="btn" onclick="load()">تلاش دوباره</button></div>'}
 function modal(h){$('modalBox').innerHTML='<div class="modal"><div class="box" role="dialog" aria-modal="true">'+h+'</div></div>'}
@@ -383,7 +386,9 @@ var A={
   theme:function(){var cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);ls('dp_theme',n)},
   logout:function(){if(isDirty()&&!$('lo'))return modal('<h3 id="lo">تغییر ذخیره‌نشده دارید</h3><p>با خروج از بین می‌رود.</p><div class="row"><button class="btn red" data-a="logout">خروج</button><button class="btn sec" data-a="closem">انصراف</button></div>');
     if(window.dpUrl)dpUrl('');ls('dp_key',null);ls('dp_new',null);A.reset0();I=null;P=null;S.drafts=[];S.key='';S.me=null;S.items=[];S.draft={};S.open={};S.hist={};S.pick={};S.plan={};S.bulk=S.adv=false;S.tab=S.seg=S.only='';S.v='work';BOOT.k='';closeModal();loginScreen('')},
-  refresh:function(){if(I)return toast('اول پیش‌نویس را ذخیره یا ارسال کنید',true);if(isDirty())return toast('تغییر ذخیره‌نشده دارید؛ ابتدا ذخیره یا ارسال کنید',true);P=null;load(true).then(function(){if(S.v==='people'||S.v==='mgr')enter(S.v)})},
+  refresh:function(){if(I)return toast('اول پیش‌نویس را ذخیره یا ارسال کنید',true);if(isDirty())return toast('تغییر ذخیره‌نشده دارید؛ ابتدا ذخیره یا ارسال کنید',true);var b=$('bRef');if(b.disabled)return;P=null;b.disabled=true;b.classList.add('spin');toast('در حال گرفتن اطلاعات تازه…',false,null,20000);
+    function end(){b.disabled=false;b.classList.remove('spin')}
+    load(true).then(function(){end();if(S.me&&(S.v==='people'||S.v==='mgr'))enter(S.v)},end)},
   save:function(x,c){var p=patchOf(c),i=find(c);if(!Object.keys(p).length)return toast('چیزی برای ثبت ننوشته‌اید',true);
     if(p.note!==undefined&&p.note.trim()&&i.status==='pending'&&p.status===undefined&&mine_(i))p.status='inprog',p.was.status=i.status;
     call('api_save',[c,p],x,function(r){done(r,p.status==='done'&&r.item.appr==='wait'?'ثبت شد؛ منتظر تأیید مدیر ارشد':'ثبت شد ✓',r.undo?[undoAct(c)]:null)},conflict(c))},
