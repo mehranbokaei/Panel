@@ -90,7 +90,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#1B5E57;flex:none;margi
 <main class="wrap" id="app"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
 <div id="floatBox"></div><div id="modalBox"></div><div id="calBox"></div><div id="toastBox" role="status" aria-live="polite"></div>
 <script>
-var DP_API='https://script.google.com/macros/s/AKfycbw8nkYgmZi8vmfVRaSJPKrGfV_RZp0_fBEcfYz2rlF2qay1pwhUSqdWyD--_l43rDvL/exec';
+var DP_API='https://script.google.com/macros/s/AKfycbz0ikKPFY0-gHEw2BqnRB6iwzlNlNoqPFDc5oUWTKW-vTAm0QAQIkRgaUf-I-XyV9Da/exec';
 /* کد شخصی بعد از # است و به هیچ سروری جز سامانه فرستاده نمی‌شود. درخواست‌ها بدون کوکی است، پس جیمیل‌های باز اثری ندارند */
 var BOOT=(function(){var o={k:'',i:'',title:''};location.hash.slice(1).split('&').forEach(function(p){var x=p.split('=');if(x[0]==='k'||x[0]==='i')try{o[x[0]]=decodeURIComponent(x[1]||'')}catch(e){}});return o})();
 function dpUrl(k){try{history.replaceState(history.state,'',location.pathname+location.search+(k?'#k='+encodeURIComponent(k):''))}catch(e){}}
@@ -158,7 +158,7 @@ function init(){var th=ls('dp_theme');if(th)document.documentElement.setAttribut
   if(!S.key)return loginScreen('');load()}
 function loginScreen(msg){$('who').textContent='';$('nav').innerHTML='';$('floatBox').innerHTML='';document.body.className='';
   $('app').innerHTML='<div class="center"><h2>ورود</h2><p class="mut">لینک شخصی خود را از ایمیل باز کنید، یا کد دسترسی را اینجا بنویسید.</p><input id="kin" placeholder="کد دسترسی" autocomplete="off">'+(msg?'<div class="redt">'+esc(msg)+'</div>':'')+'<button class="btn" id="kgo">ورود</button></div>';
-  $('kgo').onclick=function(){var v=$('kin').value.trim();if(v){S.key=v;load()}};$('kin').onkeydown=function(e){if(e.key==='Enter')$('kgo').click()}}
+  $('kgo').onclick=function(){var v=$('kin').value.trim(),m=v.match(/[#?&]k=([A-Za-z0-9_-]+)/);if(m)v=m[1];v=v.replace(/[\s\u200c\u200e\u200f]/g,'');if(v){S.key=v;load()}};$('kin').onkeydown=function(e){if(e.key==='Enter')$('kgo').click()}}
 function load(quiet){
   if(!quiet)$('app').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
   var k0=S.key;return run('api_bootstrap',[k0]).then(function(r){
